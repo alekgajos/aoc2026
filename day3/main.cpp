@@ -1,8 +1,7 @@
 #include "matrix.h"
-#include <fstream>
-#include <map>
-#include <string>
 #include <format>
+#include <fstream>
+#include <string>
 
 using namespace std;
 
@@ -14,9 +13,7 @@ struct Point {
   bool operator==(const Point &other) const {
     return row == other.row && col == other.col;
   }
-  operator string() const {
-    return format("( {}, {} )" , row, col);
-  }
+  operator string() const { return format("( {}, {} )", row, col); }
 };
 
 int part1(const string &file) {
@@ -25,65 +22,8 @@ int part1(const string &file) {
   auto M = read_matrix<char>(infile);
   infile.close();
 
-  cout << M.ncols() << " : " << M.nrows() << endl;
-
-  cout << (string)M << endl;
-
-  std::map<long, Point> right;
-  std::map<long, Point> left;
-  std::map<long, Point> down;
-  std::map<long, Point> up;
-
-  int ri = 0;
-  for (auto row : M.rows()) {
-
-    for (int i = 0; i < row.size(); ++i) {
-      if (row[i] != '#') {
-        continue;
-      }
-      for (int j = i+1; j < row.size(); ++j) {
-        if (row[j] == '#') {
-
-          Point start{ri, i};
-          Point end{ri, j};
-
-          right[start.hash()] = end;
-          left[end.hash()] = start;
-
-          // break;
-        }
-      }
-    }
-
-    ri++;
-  }
-
-  int ci = 0;
-  for (auto col : M.cols()) {
-
-    for (int i = 0; i < col.size(); ++i) {
-      if (col[i] != '#') {
-        continue;
-      }
-      for (int j = i+1; j < col.size(); ++j) {
-        if (col[j] == '#') {
-
-          Point start{i, ci};
-          Point end{j, ci};
-
-          down[start.hash()] = end;
-          up[end.hash()] = start;
-
-          // break;
-        }
-      }
-    }
-
-    ci++;
-  }
-
-  // iterate over all points and validate squares
   int nsquares = 0;
+
   for (int i = 0; i < M.nrows(); ++i) {
     for (int j = 0; j < M.ncols(); ++j) {
 
@@ -91,19 +31,82 @@ int part1(const string &file) {
         continue;
       }
 
-      Point p1{i, j};
-      cout << (string)p1 << endl;
-      Point next = right[p1.hash()];
-      cout << "right: " << (string)next << endl;
-      next = down[next.hash()];
-      next = left[next.hash()];
-      next = up[next.hash()];
+      int step = 1;
+      while (i + step < M.nrows() && j + step < M.ncols()) {
+        Point end{i + step, j + step};
+        if (M[i + step, j + step] == '#') {
+          if (M[i, j + step] == '#') {
+            if (M[i + step, j] == '#') {
+              nsquares++;
+            }
+          }
+        }
+        step++;
+      }
+    }
+  }
 
-      if (next == p1) {
-        // gone full circle, or rather fill square
+  return nsquares;
+}
 
+bool is_within(const Matrix<char> &M, const Point &p) {
 
-        nsquares++;
+  if (p.row < 0 || p.row >= M.nrows()) {
+    return false;
+  }
+  if (p.col < 0 || p.col >= M.ncols()) {
+    return false;
+  }
+
+  return true;
+}
+
+int part2(const string &file) {
+
+  ifstream infile(file);
+  auto M = read_matrix<char>(infile);
+  infile.close();
+
+  int nsquares = 0;
+
+  for (int i = 0; i < M.nrows(); ++i) {
+    for (int j = 0; j < M.ncols(); ++j) {
+
+      if (M[i, j] != '#') {
+        continue;
+      }
+
+      // consider the entire quadrant
+      int colstep = 0;
+      int rowstep = 1;
+
+      for (int rowstep = i; rowstep >= 0; --rowstep) {
+        for (int colstep = j + 1; colstep < M.ncols(); ++colstep) {
+
+          if (M[rowstep, colstep] != '#') {
+            continue;
+          }
+
+          int row_shift = rowstep - i;
+          int col_shift = colstep - j;
+
+          Point second{rowstep, colstep};
+          if (!is_within(M, second) || M[second.row, second.col] != '#') {
+            continue;
+          }
+
+          Point third{second.row + col_shift, second.col - row_shift};
+          if (!is_within(M, third) || M[third.row, third.col] != '#') {
+            continue;
+          }
+
+          Point fourth{third.row - row_shift, third.col - col_shift};
+          if (!is_within(M, fourth) || M[fourth.row, fourth.col] != '#') {
+            continue;
+          }
+
+          nsquares++;
+        }
       }
     }
   }
@@ -113,8 +116,12 @@ int part1(const string &file) {
 
 int main() {
 
-  const string input_filename = "test.txt";
+  // const string input_filename = "test.txt";
   // const string input_filename = "input.txt";
 
-  cout << part1("test2.txt") << endl;
+  // cout << part1("test2.txt") << endl;
+  cout << part1("input.txt") << endl;
+
+  // cout << part2("test7.txt") << endl;
+  cout << part2("input.txt") << endl;
 }

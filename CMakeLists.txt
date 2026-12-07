@@ -7,3 +7,5 @@ include_directories(lib/)
 set(CMAKE_CXX_STANDARD 23)
 
 add_subdirectory(day1)
+add_subdirectory(day2)
+add_subdirectory(day3)

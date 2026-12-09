@@ -21,9 +21,18 @@ vector<string> load(const string &file_path) {
   return data;
 }
 
-int part1(const string &file_path) {
+int solve(const string &file_path, bool part2 = false) {
 
   auto data = load(file_path);
+
+  if (part2) {
+    string total = "";
+    for (const string &s : data) {
+      total += s;
+    }
+
+    data = vector{total};
+  }
 
   long count = 0;
 
@@ -38,7 +47,7 @@ int part1(const string &file_path) {
       bool matched = true;
       while (index < s.length()) {
 
-        for (int j = 0; j < pattern_length && index+j < s.length(); j++) {
+        for (int j = 0; j < pattern_length && index + j < s.length(); j++) {
 
           if (sub[j] == '?' &&
               s[index + j] != '?') { // replace blank with the required char
@@ -56,12 +65,10 @@ int part1(const string &file_path) {
         index += pattern_length;
       }
 
-      if(matched) {
-        // cout << "Matching sub: " << sub << endl;
+      if (matched) {
         count += sub.length();
         break;
       }
-
 
     } // end loop over pattern lengths
 
@@ -72,27 +79,8 @@ int part1(const string &file_path) {
 
 int main() {
 
-  cout << part1("test.txt") << endl;
-  cout << part1("input.txt") << endl;
-
-  // cout << part2("test7.txt") << endl;
-  // cout << part2("input.txt") << endl;
+  cout << solve("test.txt") << endl;
+  cout << solve("input.txt") << endl;
+  cout << solve("test2.txt", true) << endl;
+  cout << solve("input.txt", true) << endl;
 }
-
-/*
-
-  Can remove any ? from the END as they change nothing.
-
-  Can we remove the ? from the BEGINNING?
-  -> NO
-
-rgbrgbrgbr
-?rv
-o??v???y
-??bg?v
-??b???
-<empty> - when empty after removing the end, needs just 1 character
-
-maybe find the longest subsequence without '?'
-
- */
